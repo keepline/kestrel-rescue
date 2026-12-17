@@ -12,10 +12,12 @@ export class Scene {
   readonly wind = new WindGrid()
   readonly scenery = new Scenery()
   grassCount = 0
+  paused = false
   constructor(search = '') {
     this.game = new Flight(search)
   }
   draw(dt: number) {
+    if (this.paused) return false
     const { frame, game, wind } = this
     game.step(dt)
     frame.begin(game.x, game.y, game.altitude, game.spacing)
@@ -25,5 +27,6 @@ export class Scene {
     this.scenery.draw(frame, game, wind, dt)
     drawAircraft(frame, game)
     particles(frame, game, wind)
+    return true
   }
 }

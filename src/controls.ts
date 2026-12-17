@@ -1,13 +1,21 @@
-import { buttonCodes, stickVector, uiVisibility } from './game/input'
-import { commands, type Flight } from './game/state'
+import { buttonCodes, stickVector, uiLayers, uiMode } from './game/input'
+import type { Scene } from './game/scene'
+import { commands } from './game/state'
 
-export function bindControls(game: Flight, canvas: HTMLCanvasElement, aim: (e: PointerEvent) => void) {
+export function bindControls(scene: Scene, canvas: HTMLCanvasElement, aim: (e: PointerEvent) => void) {
+  const { game } = scene
+  const coarse = matchMedia('(pointer: coarse)')
+  let mode = uiMode(location.search, coarse.matches)
+  const hud = document.getElementById('hud')!
+  const keys = document.getElementById('keys')!
+  const pause = document.getElementById('pause')!
+  const fullscreen = document.getElementById('fullscreen')!
   const controls = document.getElementById('controls')!
   const toggle = document.getElementById('toggle')!
   const hints = document.querySelector('aside')!
   const stick = document.getElementById('stick')!
   const knob = document.getElementById('knob')!
-  const buttons = Array.from(controls.querySelectorAll('button'), button => {
+  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-action]'), button => {
     const action = button.dataset.action as keyof typeof buttonCodes
     return { button, action, code: buttonCodes[action] }
   })
@@ -17,7 +25,11 @@ export function bindControls(game: Flight, canvas: HTMLCanvasElement, aim: (e: P
   const sources = new Map<string | number, string>()
 
   function sync() {
-    const visible = uiVisibility(game.clean, game.hints, collapsed)
+    const visible = uiLayers(mode, game.clean, game.hints, collapsed, scene.paused)
+    document.documentElement.dataset.ui = mode
+    hud.hidden = !visible.hud
+    keys.hidden = !visible.keys
+    pause.hidden = !visible.pause
     hints.hidden = !visible.hints
     controls.hidden = !visible.controls
     toggle.hidden = !visible.toggle
@@ -25,15 +37,17 @@ export function bindControls(game: Flight, canvas: HTMLCanvasElement, aim: (e: P
     toggle.title = collapsed ? '显示操作控件' : '收起操作控件'
     toggle.setAttribute('aria-label', toggle.title)
     for (const { button, action, code } of buttons) {
+      button.disabled = scene.paused
       button.classList.toggle('held', game.held.has(code))
       if (action === 'up' || action === 'down' || action === 'boom') continue
       const active = action === 'slice' ? game.slice : action === 'auto' ? game.mode === 'demo'
-        : action === 'hint' ? visible.hints : game.biome === action
+        : action === 'hint' ? game.hints : game.biome === action
       button.setAttribute('aria-pressed', String(active))
     }
   }
 
   function press(source: string | number, code: string) {
+    if (scene.paused) return
     sources.set(source, code)
     game.press(code)
     sync()
@@ -57,15 +71,43 @@ export function bindControls(game: Flight, canvas: HTMLCanvasElement, aim: (e: P
     sync()
   }
 
+  async function toggleFullscreen() {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen()
+      else if (document.fullscreenEnabled) await document.documentElement.requestFullscreen()
+    } catch {
+      // Browsers can deny fullscreen even during user activation.
+    }
+  }
+  function syncFullscreen() {
+    const active = !!document.fullscreenElement
+    fullscreen.setAttribute('aria-pressed', String(active))
+    fullscreen.title = active ? '退出全屏 (F)' : '全屏 (F)'
+  }
+  fullscreen.addEventListener('click', toggleFullscreen)
+  document.addEventListener('fullscreenchange', syncFullscreen)
+  syncFullscreen()
+
   window.addEventListener('keydown', e => {
-    if (!commands.has(e.code) || e.altKey || e.metaKey || e.ctrlKey) return
-    e.preventDefault()
-    if (!e.repeat) press(e.code, e.code)
+    if (e.altKey || e.metaKey || e.ctrlKey) return
+    if (mode === 'desktop' && (e.code === 'Escape' || e.code === 'KeyF')) {
+      e.preventDefault()
+      if (e.repeat) return
+      if (e.code === 'KeyF') void toggleFullscreen()
+      else {
+        reset()
+        scene.paused = !scene.paused
+        sync()
+      }
+    } else if (commands.has(e.code)) {
+      e.preventDefault()
+      if (!e.repeat) press(e.code, e.code)
+    }
   })
   window.addEventListener('keyup', e => release(e.code))
 
   canvas.addEventListener('pointerdown', e => {
-    if (e.button !== 0 || aimId !== undefined) return
+    if (scene.paused || e.button !== 0 || aimId !== undefined) return
     aimId = e.pointerId
     canvas.setPointerCapture(aimId)
     aim(e)
@@ -121,6 +163,14 @@ export function bindControls(game: Flight, canvas: HTMLCanvasElement, aim: (e: P
     if (stickId !== undefined) release(stickId)
     for (const id of sources.keys()) release(id)
   }
+  coarse.addEventListener('change', () => {
+    const next = uiMode(location.search, coarse.matches)
+    if (next === mode) return
+    reset()
+    mode = next
+    scene.paused = false
+    sync()
+  })
   window.addEventListener('blur', reset)
   document.addEventListener('visibilitychange', () => { if (document.hidden) reset() })
   for (const event of ['contextmenu', 'dblclick', 'gesturestart', 'touchmove']) {

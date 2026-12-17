@@ -17,6 +17,15 @@ export const softLight = (m: number) => m / (1 + 0.68 * m)
 export const scaleFor = (width: number, height: number) =>
   Math.max(1, Math.floor(Math.min(width / W, height / H)))
 
+// The drawing rectangle and its offsets are all in device pixels.
+export function viewportScale(cssW: number, cssH: number, dpr: number) {
+  const backingW = Math.round(cssW * dpr), backingH = Math.round(cssH * dpr)
+  const zoom = scaleFor(backingW, backingH)
+  const left = Math.floor((backingW - W * zoom) / 2)
+  const top = Math.floor((backingH - H * zoom) / 2)
+  return { backingW, backingH, zoom, left, top }
+}
+
 export const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5] as const
 export function bayer(wx: number, wy: number) {
   return (BAYER[(Math.floor(wx) & 3) + ((Math.floor(wy) & 3) << 2)] + 0.5) / 16

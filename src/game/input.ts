@@ -26,6 +26,22 @@ export function flightDirection(held: ReadonlySet<string>, stick: Vec): Vec {
   return limit(keys.x + stick.x, keys.y + stick.y)
 }
 
+export type UiMode = 'desktop' | 'touch'
+
+export function uiMode(search: string, coarsePointer: boolean): UiMode {
+  const params = new URLSearchParams(search)
+  if (params.get('desktop') === '1') return 'desktop'
+  if (params.get('touch') === '1') return 'touch'
+  return coarsePointer ? 'touch' : 'desktop'
+}
+
 export function uiVisibility(clean: boolean, hints: boolean, collapsed: boolean) {
   return { hints: !clean && hints, controls: !clean && !collapsed, toggle: !clean }
+}
+
+export function uiLayers(mode: UiMode, clean: boolean, hints: boolean, collapsed: boolean, paused: boolean) {
+  const touch = uiVisibility(clean || mode !== 'touch', hints, collapsed)
+  const desktop = !clean && mode === 'desktop'
+  // The biome and hint buttons are shared, and collapse only on touch screens.
+  return { ...touch, hud: desktop || touch.controls, keys: desktop && hints, pause: desktop && paused }
 }

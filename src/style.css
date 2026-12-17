@@ -42,7 +42,8 @@ aside span {
   text-align: center;
   text-wrap: balance;
 }
-.touch { display: none }
+[data-ui="touch"] :is(.shortcut, #fullscreen),
+[data-ui="desktop"] .touch { display: none }
 
 /* Stepped corners, a light top edge and a recessed base like the aircraft panels. */
 button {
@@ -148,10 +149,6 @@ button.held, button:active {
 }
 [data-action="boom"] svg { width: 26px; height: 26px }
 
-@media (pointer: coarse) {
-  .keys { display: none }
-  .touch { display: inline }
-}
 @media (orientation: portrait) {
   :root {
     --top: max(env(safe-area-inset-top, 0px) + 12px, var(--letterbox) * .34);
@@ -175,4 +172,96 @@ button.held, button:active {
   .biomes button { gap: 2px }
   .actions button { font-size: 11px }
   .actions svg { width: 18px; height: 18px }
+}
+
+/* Desktop dimensions are in the same 384 × 216 space as the scene. */
+[data-ui="desktop"] #hud {
+  position: fixed;
+  left: var(--field-left);
+  top: var(--letterbox);
+  width: 384px;
+  height: 216px;
+  transform: scale(var(--field-scale));
+  transform-origin: 0 0;
+  pointer-events: none;
+  color: #eef4ed;
+  font: 6px/1 Consolas, 'Courier New', monospace;
+  white-space: nowrap;
+}
+[data-ui="desktop"] .biomes { position: absolute; top: 4px; left: 4px; gap: 1px }
+[data-ui="desktop"] [data-action="hint"] { position: absolute; top: 4px; right: 18px }
+#fullscreen { position: absolute; top: 4px; right: 4px }
+[data-ui="desktop"] :is(.biomes, [data-action="hint"]) svg { display: none }
+[data-ui="desktop"] #hud button, #pause {
+  border: 1px solid var(--rim);
+  border-top-color: var(--shine);
+  border-bottom-color: var(--shade);
+  clip-path: polygon(0 2px, 1px 2px, 1px 1px, 2px 1px, 2px 0,
+    calc(100% - 2px) 0, calc(100% - 2px) 1px, calc(100% - 1px) 1px,
+    calc(100% - 1px) 2px, 100% 2px, 100% calc(100% - 2px),
+    calc(100% - 1px) calc(100% - 2px), calc(100% - 1px) calc(100% - 1px),
+    calc(100% - 2px) calc(100% - 1px), calc(100% - 2px) 100%, 2px 100%,
+    2px calc(100% - 1px), 1px calc(100% - 1px), 1px calc(100% - 2px), 0 calc(100% - 2px));
+  text-shadow: 0 1px #101e29;
+}
+[data-ui="desktop"] #hud button {
+  pointer-events: auto;
+  min-width: 0;
+  min-height: 0;
+  width: 13px;
+  height: 9px;
+  padding: 0;
+  gap: 2px;
+  box-shadow: none;
+  font: bold 6px/1 Consolas, 'Courier New', monospace;
+  letter-spacing: normal;
+}
+[data-ui="desktop"] #hud .biomes button { width: 20px }
+[data-ui="desktop"] #hud button[aria-pressed="true"] { color: #ffdb8b }
+[data-ui="desktop"] #hud button:focus-visible { outline: 1px solid #ffbe84; outline-offset: -1px }
+[data-ui="desktop"] #hud button:is(.held, :active) {
+  padding-top: 2px;
+  box-shadow: inset 0 1px #09141f99;
+}
+[data-ui="desktop"] #hud button:disabled { cursor: default; filter: none }
+#fullscreen svg { width: 7px; height: 5px }
+#fullscreen[aria-pressed="true"] path:first-child,
+#fullscreen[aria-pressed="false"] path:last-child { display: none }
+#keys {
+  position: absolute;
+  bottom: 4px;
+  left: 0;
+  right: 0;
+  margin: auto;
+  width: max-content;
+  display: flex;
+  gap: 4px;
+  padding: 2px 4px;
+  background: #0b1922a6;
+  text-shadow: 0 1px #0b1922;
+}
+#keys span + span::before { content: '·'; margin-right: 4px; color: #b2c3c9 }
+kbd { font: inherit; font-weight: bold; color: #ffdb8b }
+#pause {
+  --rim: #788f9e;
+  --shine: #dcf0e9;
+  --shade: #101e29;
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: max-content;
+  height: 18px;
+  padding: 0 7px;
+  background: #1f323bf2;
+  font-size: 7px;
+  line-height: 16px;
+}
+#pause::before {
+  content: '';
+  display: inline-block;
+  width: 2px;
+  height: 6px;
+  margin-right: 7px;
+  background: #f65b43;
+  box-shadow: 3px 0 #f65b43;
 }

@@ -13,39 +13,58 @@
   <body>
     <canvas aria-label="风眼营救，双倾转旋翼战机飞行原型"></canvas>
     <aside hidden>
-      <span class="keys">WASD / ↑↓←→ 飞行　 Q E 升降　 空格 / 左键 开火　 1 2 3 地貌　 V 切片　 P 巡航　 H 提示</span>
       <span class="touch">拖动摇杆飞行　长按 BOOM 连发　点地面射击</span>
     </aside>
-    <div id="controls" hidden>
+    <div id="hud" hidden>
       <div class="biomes" role="group" aria-label="切换地貌">
         <button data-action="grass" aria-label="草地" title="草地 (1)">
           <svg viewBox="0 0 16 16" aria-hidden="true">
             <path fill="#b48861" d="M7 10h2v5H7z"/>
             <path fill="#659957" d="M7 1h2v2h2v3h2v2h-2v1h2v2h2v2H1v-2h2V9h2V8H3V6h2V3h2z"/>
             <path fill="#bcdf76" d="M7 1h2v3H7v2H5V3h2zM3 6h4v2H3zM5 9h4v2H5zM2 11h4v2H2z"/>
-          </svg>草
+          </svg><span class="shortcut">1</span>草
         </button>
         <button data-action="desert" aria-label="沙漠" title="沙漠 (2)">
           <svg viewBox="0 0 16 16" aria-hidden="true">
             <path fill="#ffbd58" d="M10 1h4v1h1v4h-1v1h-4V6H9V2h1z"/>
             <path fill="#c57b4a" d="M1 10h2V8h2V6h3v2h2v2h5v4H1z"/>
             <path fill="#ffda90" d="M1 10h2V8h2V6h2v3H6v2H4v1h4v-1h3V9h4v3h-4v2H1z"/>
-          </svg>沙
+          </svg><span class="shortcut">2</span>沙
         </button>
         <button data-action="arctic" aria-label="雪地" title="极地 (3)">
           <svg viewBox="0 0 16 16" aria-hidden="true">
             <path fill="#7294bf" d="M0 12h2V9h2V6h2V3h3v3h2v2h2v2h1v2h2v2H0z"/>
             <path fill="#b8def6" d="M0 12h2V9h2V6h2V3h2v6H7v2H5v3H0z"/>
             <path fill="#f3f8fa" d="M3 9V7h1V5h2V2h3v3h1v2h2v2H9V8H7v2H5V9z"/>
-          </svg>雪
+          </svg><span class="shortcut">3</span>雪
         </button>
       </div>
       <button data-action="hint" title="操作提示 (H)" aria-label="操作提示">
         <svg viewBox="0 0 12 16" aria-hidden="true">
           <path d="M3 1h6v1h2v2h1v4h-2v2H9v1H3v-1H2V8H0V4h1V2h2zM3 12h6v2H8v1H4v-1H3z"/>
           <path fill="#1f323b" d="M3 5h2v2h2V5h2v3H7v3H5V8H3z"/>
-        </svg>HINT
+        </svg><span class="touch">HINT</span><span class="shortcut">H</span>
       </button>
+      <button id="fullscreen" aria-label="全屏" title="全屏 (F)">
+        <svg viewBox="0 0 7 5" aria-hidden="true">
+          <path d="M0 0h3v1H1v1H0zM4 0h3v2H6V1H4zM0 3h1v1h2v1H0zM6 3h1v2H4V4h2z"/>
+          <path d="M2 0h1v2H0V1h2zM4 0h1v1h2v1H4zM0 3h3v2H2V4H0zM4 3h3v1H5v1H4z"/>
+        </svg>
+      </button>
+      <div id="keys" hidden>
+        <span><kbd>WASD/方向</kbd> 飞行</span>
+        <span><kbd>Q E</kbd> 升降</span>
+        <span><kbd>空格/左键</kbd> 开火</span>
+        <span><kbd>1 2 3</kbd> 地貌</span>
+        <span><kbd>V</kbd> 切片</span>
+        <span><kbd>P</kbd> 巡航</span>
+        <span><kbd>H</kbd> 提示</span>
+        <span><kbd>Esc</kbd> 暂停</span>
+        <span><kbd>F</kbd> 全屏</span>
+      </div>
+      <div id="pause" role="status" hidden>已暂停 · 按 <kbd>Esc</kbd> 继续</div>
+    </div>
+    <div id="controls" hidden>
       <div id="stick" role="group" aria-label="拖动摇杆飞行"><div id="knob"></div></div>
       <div class="actions" role="group" aria-label="飞行操作">
         <button data-action="up" title="上升 (E)" aria-label="UP 上升">
@@ -75,7 +94,7 @@
         </button>
       </div>
     </div>
-    <button id="toggle" hidden aria-controls="controls">
+    <button id="toggle" hidden aria-controls="hud controls">
       <svg viewBox="0 0 22 16" aria-hidden="true">
         <path d="M4 2h14v1h2v3h1v4h1v4h-1v1h-4v-1h-1v-2H6v2H5v1H1v-1H0v-4h1V6h1V3h2z"/>
         <path fill="#172830" d="M5 4h2v2h2v2H7v2H5V8H3V6h2zM13 7h2v2h-2zM16 5h2v2h-2z"/>
