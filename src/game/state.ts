@@ -1,5 +1,6 @@
 import { clamp, mix, smooth, TAU, type Vec } from '../core/math'
 import type { Biome } from '../biomes/palette'
+import { flightDirection } from './input'
 import { belly, stackOffset, wing } from './stack'
 
 export function options(search: string) {
@@ -39,6 +40,7 @@ export class Flight {
   target: Vec | undefined
   readonly held = new Set<string>()
   readonly blasts: Blast[] = []
+  private stick: Vec = { x: 0, y: 0 }
   private cooldown = 0
   private autoFire: number
   private cruiseTime = 0
@@ -59,6 +61,11 @@ export class Flight {
     this.spin = o.time * 30
     this.tilt = this.desiredTilt()
     if (o.boom) this.fire(0.19)
+  }
+
+  steer(direction?: Vec) {
+    if (direction) this.mode = 'pilot'
+    this.stick = direction ?? { x: 0, y: 0 }
   }
 
   press(key: string) {
@@ -133,13 +140,11 @@ export class Flight {
       this.vx = this.vy = 0
       if (this.mode === 'launch' && this.cruiseTime >= 5) this.mode = 'pilot'
     } else {
-      const down = (a: string, b = a) => Number(this.held.has(a) || this.held.has(b))
-      const dx = down('KeyD', 'ArrowRight') - down('KeyA', 'ArrowLeft')
-      const dy = down('KeyS', 'ArrowDown') - down('KeyW', 'ArrowUp')
+      const { x: dx, y: dy } = flightDirection(this.held, this.stick)
       const moving = dx !== 0 || dy !== 0
-      const lift = down('KeyE') - down('KeyQ')
+      const lift = Number(this.held.has('KeyE')) - Number(this.held.has('KeyQ'))
       this.altitude = clamp(this.altitude + 35 * dt * lift, 0, 86)
-      const speed = (32 + 62 * smooth(0, 49, this.altitude)) / Math.max(1, Math.hypot(dx, dy))
+      const speed = 32 + 62 * smooth(0, 49, this.altitude)
       this.vx = mix(this.vx, dx * speed, follow)
       this.vy = mix(this.vy, dy * speed, follow)
       this.x += this.vx * dt

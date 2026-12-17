@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" shape-rendering="crispEdges">
+  <defs>
+    <path id="disc" d="M24 0h16v1h4v2h4v2h3v2h3v3h3v3h2v3h2v4h2v4h1v16h-1v4h-2v4h-2v3h-2v3h-3v3h-3v2h-3v2h-4v2h-4v1H24v-1h-4v-2h-4v-2h-3v-2h-3v-3H7v-3H5v-3H3v-4H1v-4H0V24h1v-4h2v-4h2v-3h2v-3h3V7h3V5h3V3h4V1h4z"/>
+    <g id="mark">
+      <path d="M27 10h2V8h2V6h2v2h2v2h2v2H27z" fill="#e2ece7"/>
+      <path d="M19 8h2v2h-2zM43 8h2v2h-2z" fill="#8fa3aa"/>
+    </g>
+  </defs>
+  <use href="#disc" fill="#101f29" opacity=".83"/>
+  <use href="#disc" transform="translate(2 2) scale(.9375)" fill="none" stroke="#9eafb4" stroke-width="1.5"/>
+  <use href="#disc" transform="translate(6 6) scale(.8125)" fill="#3a5060" opacity=".48"/>
+  <use href="#disc" transform="translate(14 14) scale(.5625)" fill="#0b1923" stroke="#617588" stroke-width="2"/>
+  <use href="#mark"/>
+  <use href="#mark" transform="rotate(90 32 32)"/>
+  <use href="#mark" transform="rotate(180 32 32)"/>
+  <use href="#mark" transform="rotate(270 32 32)"/>
+</svg>
