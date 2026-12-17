@@ -1,0 +1,56 @@
+# Kestrel Rescue · 风眼营救
+
+在前哨草坡、荒漠哨站和极地雷达站之间试飞双倾转旋翼无人机。等它自动升空后，试着贴近溪面悬停，再按住 E 拉高。草丝、波纹和扬尘会随两侧旋翼的下洗变化。
+
+[GitHub Pages 预定地址](https://keepline.github.io/kestrel-rescue/) · [草地双风眼](screenshots/grass.png) · [切片与爆炸](screenshots/slice-boom.png) · [沙漠](screenshots/desert.png) · [极地](screenshots/arctic.png)
+
+![草地低空悬停](screenshots/grass.png)
+
+## 本地运行
+
+使用 Node.js 22.12+ 或 24 LTS 和 pnpm。本地验证使用 Node.js 24.12 与 pnpm 11。
+
+```sh
+pnpm install
+pnpm dev
+```
+
+打开 [本地开发页](http://localhost:5173/kestrel-rescue/)。如果端口已占用，使用 Vite 输出的地址。生产构建的资源基路径为 `/kestrel-rescue/`。
+
+| 命令 | 功能 |
+| --- | --- |
+| `pnpm typecheck` | 使用严格模式检查源码和测试 |
+| `pnpm test` | 运行 Vitest，包括风场、投影、光照、飞行状态及整帧渲染 |
+| `pnpm build` | 检查类型并生成 `dist/` |
+| `pnpm preview` | 在 [本地预览页](http://localhost:4173/kestrel-rescue/) 检查生产构建 |
+
+## 操作
+
+启动后约五秒完成起旋、起飞和低空悬停。按飞行、地貌、切片或提示键，或点击开火，即可接管。若在起飞前接管，按住 E 升空。
+
+| 按键 | 动作 |
+| --- | --- |
+| WASD 或方向键 | 向对应方向飞行并转向 |
+| Q / E | 下降 / 上升，联动短舱角度和转速 |
+| 空格 / 鼠标左键 | 向机头前方 / 指针所指地面射击，按住连发 |
+| 1 / 2 / 3 | 草地 / 沙漠 / 极地 |
+| V | 将机身切片间距在 1× 和 2.15× 之间平滑切换 |
+| H | 隐藏或显示角落的操作提示 |
+| P | 开启或退出持续自动巡航 |
+
+## 演示与验收
+
+在页面地址后追加以下参数，可通过 `&` 组合。下列链接使用本地预览端口。
+
+- [草地悬停](http://localhost:4173/kestrel-rescue/?biome=grass&t=4.15&clean=1)
+- [切片展开与周期爆炸](http://localhost:4173/kestrel-rescue/?slice=1&boom=1&t=4.15&clean=1)
+- [沙尘涡旋](http://localhost:4173/kestrel-rescue/?biome=desert&t=4.15&clean=1)
+- [蓝冰与飞雪](http://localhost:4173/kestrel-rescue/?biome=arctic&t=4.15&clean=1)
+
+`t` 指定演示起始秒数，载入后继续播放。加上 `demo=1` 可持续巡航。`clean=1` 强制隐藏所有提示。浏览器控制台可读取 `window.__kestrel` 的只读字段，包括地貌、飞行模式、高度、转速、切片开关与间距、草丝数和实时帧率。草丝数按视口内落在陆地上的草根统计，未扣除机体等物体遮挡。
+
+## 实现范围
+
+Phase 0 使用 TypeScript 和 Canvas 2D 软件光栅化。384×216 逻辑画面按整数倍居中放大，1920×1080 对应 5×。地表、战机和烟尘共享物理深度缓冲。三种地貌共用春风、反向旋翼涡和爆炸冲击波。战机、植被、前哨及特效均由程序生成，运行时无需外部图片、字体或音频。
+
+当前版本提供飞行、下洗与开火演示。地表循环铺设，敌方 AI、人员营救流程、关卡结算、音效和移动端触控留待后续阶段。

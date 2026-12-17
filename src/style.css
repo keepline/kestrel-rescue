@@ -1,0 +1,12 @@
+* { box-sizing: border-box }
+body { margin: 0; background: #090f14; overflow: hidden; user-select: none }
+canvas { display: block; image-rendering: pixelated; cursor: crosshair; touch-action: none }
+aside {
+  position: fixed;
+  max-width: calc(100vw - 24px);
+  pointer-events: none;
+  font: 500 clamp(10px, .82vw, 14px)/1.65 ui-monospace, monospace;
+  color: #faf9ed;
+  opacity: .58;
+  text-shadow: 0 1px 2px #0b1a11, 1px 0 2px #0b1a11;
+}
