@@ -18,9 +18,9 @@ export const scaleFor = (width: number, height: number) =>
   Math.max(1, Math.floor(Math.min(width / W, height / H)))
 
 // The drawing rectangle and its offsets are all in device pixels.
-export function viewportScale(cssW: number, cssH: number, dpr: number) {
+export function viewportScale(cssW: number, cssH: number, dpr: number, maxZoom = Infinity) {
   const backingW = Math.round(cssW * dpr), backingH = Math.round(cssH * dpr)
-  const zoom = scaleFor(backingW, backingH)
+  const zoom = Math.min(scaleFor(backingW, backingH), Math.max(1, Math.floor(maxZoom)))
   const left = Math.floor((backingW - W * zoom) / 2)
   const top = Math.floor((backingH - H * zoom) / 2)
   return { backingW, backingH, zoom, left, top }

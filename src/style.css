@@ -12,36 +12,6 @@ html, body {
   -webkit-tap-highlight-color: transparent;
 }
 canvas { display: block; image-rendering: pixelated; cursor: crosshair }
-:root {
-  --edge: clamp(14px, 3.5vmin, 36px);
-  --left: calc(env(safe-area-inset-left, 0px) + var(--edge));
-  --right: calc(env(safe-area-inset-right, 0px) + var(--edge));
-  --top: calc(env(safe-area-inset-top, 0px) + var(--edge));
-  --bottom: calc(env(safe-area-inset-bottom, 0px) + var(--edge));
-  --unit: clamp(46px, min(14vw, 13vh), 66px);
-  --biome: max(52px, var(--unit));
-  --gap: clamp(5px, 1.6vmin, 10px);
-  --pad: clamp(116px, 36vmin, 172px);
-}
-aside {
-  position: fixed;
-  top: var(--top);
-  left: 0;
-  right: 0;
-  min-height: 42px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  pointer-events: none;
-}
-aside span {
-  padding: 4px 10px;
-  background: #0b1922a6;
-  color: #e1e8e6;
-  font: 500 clamp(12px, .82vw, 14px)/1.45 ui-monospace, monospace;
-  text-align: center;
-  text-wrap: balance;
-}
 [data-ui="touch"] :is(.shortcut, #fullscreen),
 [data-ui="desktop"] .touch { display: none }
 
@@ -98,20 +68,55 @@ button.held, button:active {
   box-shadow: inset 0 3px #09141f99;
   filter: brightness(1.4);
 }
-.biomes, [data-action="hint"], #toggle { position: fixed; top: var(--top) }
-.biomes { left: var(--left); display: flex; gap: 3px }
-.biomes button { width: var(--biome); font: bold 14px/1 sans-serif }
-[data-action="hint"] { right: calc(var(--right) + 48px); width: 74px }
+.biomes { display: flex }
 [data-action="hint"] svg { width: 16px; height: 20px; color: #b1c2ca }
 [data-action="hint"][aria-pressed="true"] svg { color: #ffdb8b }
-#toggle { right: var(--right); width: 42px }
 #toggle[aria-expanded="false"] { color: #ff9377 }
 
-#stick, .actions { position: fixed; bottom: var(--bottom) }
+/* Keep measuring the safe area even when only the restore button is visible. */
+[data-ui="touch"] { -webkit-text-size-adjust: 100%; text-size-adjust: 100% }
+[data-ui="desktop"] #safe-area { display: none }
+[data-ui="touch"] #safe-area {
+  position: fixed;
+  inset: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+    env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  visibility: hidden;
+  pointer-events: none;
+}
+[data-ui="touch"] :is(.biomes, [data-action="hint"], #toggle, #stick, .actions, aside) {
+  position: fixed;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  height: var(--h);
+}
+[data-ui="touch"] button { min-width: 44px; min-height: 44px; font-size: 12px }
+[data-ui="touch"] .biomes button { font: bold 14px/1 sans-serif; gap: 3px }
+[data-ui="touch"] [data-action="hint"] { flex-direction: column; gap: 2px }
+[data-ui="touch"] :is(.biomes, .actions) {
+  display: grid;
+  grid-auto-rows: 1fr;
+  gap: var(--gap);
+}
+[data-columns="2"] { grid-template-columns: repeat(2, 1fr) }
+[data-columns="3"] { grid-template-columns: repeat(3, 1fr) }
+.biomes[data-columns="2"] button:last-child { grid-column: span 2 }
+.actions[data-columns="2"] [data-action="auto"] { order: 1 }
+.actions[data-columns="2"] [data-action="boom"] { order: 2 }
+aside {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: #0b1922a6;
+  color: #e1e8e6;
+  font: 500 12px/18px ui-monospace, monospace;
+  pointer-events: none;
+  white-space: nowrap;
+}
+aside.no-space { display: none }
+aside.stacked { flex-direction: column; gap: 2px }
 #stick {
-  left: var(--left);
-  width: var(--pad);
-  height: var(--pad);
   display: grid;
   place-items: center;
   touch-action: none;
@@ -127,14 +132,8 @@ button.held, button:active {
 }
 #stick.held { cursor: grabbing }
 #stick.held #knob { transition: none; filter: brightness(1.15) }
-.actions {
-  right: var(--right);
-  display: grid;
-  gap: var(--gap);
-  grid-template-columns: repeat(3, var(--unit));
-  grid-template-rows: repeat(2, var(--unit));
-}
 .actions button { flex-direction: column; gap: 3px }
+.actions svg { width: 20px; height: 20px }
 .actions [data-action="boom"] {
   --face: #ee5039ed;
   --rim: #ffa787;
@@ -143,36 +142,11 @@ button.held, button:active {
   grid-column: span 2;
   flex-direction: row;
   gap: 8px;
-  font-size: clamp(16px, 4vmin, 21px);
+  font-size: clamp(16px, 4vmin, 19px);
   text-shadow: 0 2px #a62f29;
   color: #fff6df;
 }
-[data-action="boom"] svg { width: 26px; height: 26px }
-
-@media (orientation: portrait) {
-  :root {
-    --top: max(env(safe-area-inset-top, 0px) + 12px, var(--letterbox) * .34);
-    --bottom: max(env(safe-area-inset-bottom, 0px) + 16px,
-      min(var(--letterbox) * .28, var(--letterbox) - var(--pad) - 8px));
-  }
-  aside { top: max(var(--top) + 44px, var(--letterbox) - 54px) }
-}
-@media (orientation: landscape) and (max-width: 1060px) {
-  aside {
-    left: calc(var(--left) + 3 * var(--biome) + 12px);
-    right: calc(var(--right) + 128px);
-  }
-  aside span { padding: 2px 4px }
-}
-@media (orientation: landscape) and (max-width: 539px) {
-  aside { top: calc(var(--top) + 42px); left: 0; right: 0 }
-}
-@media (max-width: 359px), (max-height: 359px) {
-  :root { --edge: 8px; --unit: 44px; --pad: 104px; --gap: 4px; --biome: 46px }
-  .biomes button { gap: 2px }
-  .actions button { font-size: 11px }
-  .actions svg { width: 18px; height: 18px }
-}
+.actions [data-action="boom"] svg { width: 24px; height: 24px }
 
 /* Desktop dimensions are in the same 384 × 216 space as the scene. */
 [data-ui="desktop"] #hud {

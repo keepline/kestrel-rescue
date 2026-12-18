@@ -2,7 +2,8 @@ import { buttonCodes, stickVector, uiLayers, uiMode } from './game/input'
 import type { Scene } from './game/scene'
 import { commands } from './game/state'
 
-export function bindControls(scene: Scene, canvas: HTMLCanvasElement, aim: (e: PointerEvent) => void) {
+export function bindControls(scene: Scene, canvas: HTMLCanvasElement, aim: (e: PointerEvent) => void,
+  onModeChange: () => void) {
   const { game } = scene
   const coarse = matchMedia('(pointer: coarse)')
   let mode = uiMode(location.search, coarse.matches)
@@ -170,6 +171,7 @@ export function bindControls(scene: Scene, canvas: HTMLCanvasElement, aim: (e: P
     mode = next
     scene.paused = false
     sync()
+    onModeChange()
   })
   window.addEventListener('blur', reset)
   document.addEventListener('visibilitychange', () => { if (document.hidden) reset() })
